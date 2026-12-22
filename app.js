@@ -4,9 +4,9 @@ const DB_NAME = 'giai-dieu-library';
 const DB_VERSION = 3;
 const folderInput = document.querySelector('#folder-input');
 const DOWNLOADS_FOLDER = '__pink_tune_downloads__';
-const state = { tracks: [], sharedTracks: [], communityHashes: new Map(), downloads: [], downloadJobs: new Map(), playlists: [], selectedPlaylistId: null, selectedArtist: '', playHistory: [], profile: { displayName: '', avatarPath: '', avatarUrl: '' }, queue: [], queueIndex: -1, currentId: null, shuffle: false, repeat: 'off', db: null, installPrompt: null, toastTimer: null, playerCloseTimer: null, query: '', activeFolder: null, activeCommunityArtist: null, showAllCommunityArtists: false, supabase: null, user: null, accountReady: false, admin: false, canUpload: false, communityLoading: false, authListenerInstalled: false };
+const state = { tracks: [], sharedTracks: [], communityHashes: new Map(), downloads: [], downloadJobs: new Map(), playlists: [], selectedPlaylistId: null, selectedArtist: '', playHistory: [], profile: { displayName: '', avatarPath: '', avatarUrl: '' }, queue: [], queueIndex: -1, currentId: null, shuffle: false, repeat: 'off', db: null, installPrompt: null, toastTimer: null, playerCloseTimer: null, query: '', activeFolder: null, activeCommunityArtist: null, showAllCommunityArtists: false, supabase: null, user: null, accountReady: false, admin: false, canUpload: false, authMode: 'signin', googleAuthEnabled: null, communityLoading: false, authListenerInstalled: false };
 
-const els = Object.fromEntries(['player-title','player-artist','player-like','player-cover','toggle-play','current-time','duration','seek-bar','volume-bar','shuffle-button','repeat-button','full-title','full-artist','full-like','full-cover','full-toggle-play','full-current-time','full-duration','full-seek','full-shuffle','full-repeat','now-playing-screen','recent-list','recent-history-list','recent-history-empty','artist-page-art','artist-page-title','artist-page-count','artist-page-play','artist-track-list','artist-track-empty','liked-preview','recommendation-list','library-list','liked-list','home-playlist-list','home-playlists-view-all','community-home-heading','community-home-artists','community-home-list','community-home-open-all','community-home-open-all-label','community-home-shuffle','community-home-count','library-community-summary','community-library-heading','community-artist-heading','community-artist-title','community-artist-grid','show-all-community-artists','community-library-list','community-library-shuffle','community-count','community-empty','community-back','community-view-total','community-view-shuffle','community-view-count','community-view-artist-heading','community-view-artist-title','community-view-artist-grid','community-view-show-all-artists','community-view-list','community-view-empty','community-view-empty-text','community-retry-button','folder-grid','folder-section-title','songs-section-title','show-all-folders','library-empty','liked-empty','home-empty','library-total','liked-total','liked-subtitle','library-count','liked-count','search-input','search-results','toast','install-button','queue-dialog','queue-list','queue-empty','admin-dialog','admin-folder-link','admin-account-create','cloud-status','cloud-retry','admin-login-form','admin-upload-form','upload-submit','create-uploader-button','playlist-grid','playlist-detail','playlist-detail-heading','playlist-detail-count','playlist-detail-list','playlist-add-picker','liked-add-picker','liked-add-toggle','track-actions-dialog','track-actions-title','track-actions-subtitle','track-actions-main','track-remove-from-list','track-add-to-other','track-playlist-chooser','track-playlist-options','track-playlist-back','track-action-create-form','track-action-create-back','track-action-new-playlist-name','close-track-actions','delete-playlist-dialog','delete-playlist-name','delete-playlist-countdown','delete-playlist-status','delete-playlist-confirm','delete-playlist-cancel','create-playlist-dialog','create-playlist-form','profile-display-name','profile-avatar-file','profile-save-button','profile-edit-form'].map(id=>[id,document.getElementById(id)]));
+const els = Object.fromEntries(['player-title','player-artist','player-like','player-cover','toggle-play','current-time','duration','seek-bar','volume-bar','shuffle-button','repeat-button','full-title','full-artist','full-like','full-cover','full-toggle-play','full-current-time','full-duration','full-seek','full-shuffle','full-repeat','now-playing-screen','recent-list','recent-history-list','recent-history-empty','artist-page-art','artist-page-title','artist-page-count','artist-page-play','artist-track-list','artist-track-empty','liked-preview','recommendation-list','library-list','liked-list','home-playlist-list','home-playlists-view-all','home-auth-card','home-email-login','settings-email-login','community-home-heading','community-home-artists','community-home-list','community-home-open-all','community-home-open-all-label','community-home-shuffle','community-home-count','library-community-summary','community-library-heading','community-artist-heading','community-artist-title','community-artist-grid','show-all-community-artists','community-library-list','community-library-shuffle','community-count','community-empty','community-back','community-view-total','community-view-shuffle','community-view-count','community-view-artist-heading','community-view-artist-title','community-view-artist-grid','community-view-show-all-artists','community-view-list','community-view-empty','community-view-empty-text','community-retry-button','folder-grid','folder-section-title','songs-section-title','show-all-folders','library-empty','liked-empty','home-empty','library-total','liked-total','liked-subtitle','library-count','liked-count','search-input','search-results','toast','install-button','queue-dialog','queue-list','queue-empty','admin-dialog','auth-dialog-eyebrow','auth-dialog-title','auth-dialog-description','auth-guest-panel','auth-tab-signin','auth-tab-signup','auth-signup-fields','auth-submit-button','google-login-button','profile-google-login','settings-google-login','admin-folder-link','admin-account-create','cloud-status','cloud-retry','admin-login-form','admin-upload-form','upload-submit','create-uploader-button','playlist-grid','playlist-detail','playlist-detail-heading','playlist-detail-count','playlist-detail-list','playlist-add-picker','liked-add-picker','liked-add-toggle','track-actions-dialog','track-actions-title','track-actions-subtitle','track-actions-main','track-remove-from-list','track-add-to-other','track-playlist-chooser','track-playlist-options','track-playlist-back','track-action-create-form','track-action-create-back','track-action-new-playlist-name','close-track-actions','delete-playlist-dialog','delete-playlist-name','delete-playlist-countdown','delete-playlist-status','delete-playlist-confirm','delete-playlist-cancel','create-playlist-dialog','create-playlist-form','profile-display-name','profile-avatar-file','profile-save-button','profile-edit-form'].map(id=>[id,document.getElementById(id)]));
 
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('tracks'))db.createObjectStore('tracks',{keyPath:'id'});if(!db.objectStoreNames.contains('playlists'))db.createObjectStore('playlists',{keyPath:'id'});if(!db.objectStoreNames.contains('downloads'))db.createObjectStore('downloads',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 function dbRequest(mode,callback,storeName='tracks'){return new Promise((resolve,reject)=>{const tx=state.db.transaction(storeName,mode);const store=tx.objectStore(storeName);let req;try{req=callback(store);}catch(e){reject(e);return;}tx.oncomplete=()=>resolve(req?.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
@@ -134,13 +134,58 @@ function shuffleTracks(items){
   }
   return list;
 }
+function normalizeArtistText(rawArtist){
+  let str=String(rawArtist||'').normalize('NFC').trim();
+  if(!str)return '';
+  str=str.replace(/\s+\/\s+[\u3131-\uD79D\u4E00-\u9FFF,\s]+$/u,'');
+  str=str.replace(/\s*\([^)]*(?:remix|prod\.|st:|ver\.|version|live|cover|edit|mix)[^)]*\)/gi,'');
+  str=str.replace(/^[\u3131-\uD79D\s]+\(([A-Za-z0-9.\s-]+)\)$/,'$1');
+  return str.trim();
+}
+function stripOuterQuotes(value){
+  const s=String(value||'').trim();
+  if((s.startsWith('"')&&s.endsWith('"'))||(s.startsWith("'")&&s.endsWith("'")))return s.slice(1,-1).trim();
+  return s;
+}
+function primaryArtist(rawArtist){
+  let str=normalizeArtistText(rawArtist);
+  if(!str)return '';
+  // Keep each track inside a single folder for its main artist or primary show/organization.
+  str=str.replace(/\s*[\(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+[^\)\]]+[\)\]]/gi,'');
+  str=str.replace(/\s+(?:feat\.?|ft\.?|featuring|with)\s+.*$/i,'');
+  str=str.replace(/\s+[x×]\s+.*$/i,'');
+  return stripOuterQuotes(str.split(/[,;]+/)[0]);
+}
+function extractArtists(rawArtist,rawTitle=''){
+  let str=normalizeArtistText(rawArtist);
+  if(!str)return [];
+  str=str.replace(/\(\s*(?:feat\.?|ft\.?|featuring|with)\s+([^)]+)\)/gi,', $1');
+  for(const match of String(rawTitle||'').matchAll(/\(\s*(?:feat\.?|ft\.?|featuring)\s+([^)]+)\)/gi)){
+    str+=`, ${match[1]}`;
+  }
+  const parts=str
+    .replace(/\s+(?:feat\.?|ft\.?|featuring|with)\s+/gi,',')
+    .replace(/\s+[x×&]\s+/gi,',')
+    .split(/[,;]+/)
+    .map(stripOuterQuotes)
+    .filter(Boolean);
+  const seen=new Set();
+  const out=[];
+  for(const part of parts){
+    const key=artistKey(part);
+    if(!key||seen.has(key))continue;
+    seen.add(key);
+    out.push(part);
+  }
+  return out;
+}
 function communityArtistGroups(tracks=state.sharedTracks){
   const groups=new Map();
   for(const track of tracks){
-    const rawName=String(track.artist||'').trim();
-    const key=artistKey(rawName)||'__unknown__';
+    const name=primaryArtist(track.artist)||'Chưa rõ tác giả';
+    const key=artistKey(name)||'__unknown__';
     if(!groups.has(key)){
-      groups.set(key,{key,name:rawName||'Chưa rõ tác giả',coverUrl:track.coverUrl||'',tracks:[],latestAt:track.addedAt||0});
+      groups.set(key,{key,name,coverUrl:track.coverUrl||'',tracks:[],latestAt:track.addedAt||0});
     }
     const group=groups.get(key);
     group.tracks.push(track);
@@ -167,7 +212,12 @@ function playCommunityRandom(sourceTracks){
 }
 function recentlyPlayedTracks(){return state.playHistory.map(trackById).filter(Boolean);}
 function artistKey(name){return String(name||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('vi');}
-function artistTracks(name=state.selectedArtist){const key=artistKey(name);return allTracks().filter(track=>artistKey(track.artist)===key);}
+function artistTracks(name=state.selectedArtist){
+  const parsed=extractArtists(name);
+  const targets=new Set((parsed.length?parsed:[name]).map(artistKey).filter(Boolean));
+  if(!targets.size)return [];
+  return allTracks().filter(track=>extractArtists(track.artist,track.title).some(artist=>targets.has(artistKey(artist))));
+}
 function likedTracks(){return allTracks().filter(t=>t.liked);}
 function playlistOwnerId(){return state.user?.id||'guest';}
 function historyStorageKey(){return `pink-tune-play-history:${playlistOwnerId()}`;}
@@ -257,7 +307,10 @@ const HOANGNOTEE_PLAYLIST_74 = {
 };
 async function syncPlaylistsToCloud(){if(!state.supabase||!state.user)return;const userPlaylists=state.playlists.filter(p=>p.ownerId===state.user.id);try{const metadata=state.user.user_metadata||{};const res=await state.supabase.auth.updateUser({data:{...metadata,playlists:userPlaylists}});if(res.data?.user)state.user=res.data.user;}catch(err){console.warn('Sync playlist to cloud failed:',err);}}
 async function loadPlaylists(){const isHoangNotee=state.user?.email==='hoangnotee28072007@gmail.com'||state.user?.id==='2f30e195-f766-4565-bec5-6f620794673c';if(isHoangNotee){try{await putPlaylist(HOANGNOTEE_PLAYLIST_74);}catch{}}if(state.user?.user_metadata?.playlists&&Array.isArray(state.user.user_metadata.playlists)){for(const pl of state.user.user_metadata.playlists){try{await putPlaylist(pl);}catch{}}}const all=await getAllPlaylists();state.playlists=all.filter(playlist=>(playlist.ownerId||'guest')===playlistOwnerId());if(isHoangNotee&&!state.playlists.some(p=>p.id===HOANGNOTEE_PLAYLIST_74.id)){state.playlists.unshift(HOANGNOTEE_PLAYLIST_74);}const validSelection=state.selectedPlaylistId==='for-you'||state.playlists.some(p=>p.id===state.selectedPlaylistId);if(!validSelection){state.selectedPlaylistId=state.playlists.length>0?state.playlists[0].id:null;}renderPlaylists();}
-function renderProfile(){const user=state.user;const email=user?.email||'';const fallbackName=email?email.split('@')[0]:'Người nghe Pink Tune';const name=state.profile.displayName||fallbackName;const initials=(name||'PT').trim().slice(0,2).toUpperCase();const role=state.admin?'Quản trị viên':state.canUpload?'Tài khoản thường':user?'Người nghe':'Khách';const note=state.admin?'Bạn có quyền đăng nhạc, tạo tài khoản thường và mở công cụ quản trị.':state.canUpload?'Tài khoản thường có thể đăng nhạc lên thư viện cộng đồng. Quyền quản trị và Table Editor chỉ dành cho admin.':user?'Tài khoản này hiện có quyền nghe nhạc và lưu thư viện cá nhân.':'Bạn có thể nghe nhạc và lưu thư viện riêng trên thiết bị. Đăng nhập để dùng quyền tài khoản của mình.';const button=document.getElementById('profile-button');const buttonInitials=document.getElementById('profile-button-initials');const buttonImage=document.getElementById('profile-button-image');buttonInitials.textContent=initials;buttonImage.hidden=!state.profile.avatarUrl;if(state.profile.avatarUrl)buttonImage.src=state.profile.avatarUrl;button.setAttribute('aria-label',`Trang cá nhân, ${role}`);document.getElementById('profile-large-avatar-initials').textContent=initials;const largeImage=document.getElementById('profile-large-avatar-image');largeImage.hidden=!state.profile.avatarUrl;if(state.profile.avatarUrl)largeImage.src=state.profile.avatarUrl;document.getElementById('profile-name').textContent=state.admin?'Quản trị viên':name;document.getElementById('profile-email').textContent=email||(state.accountReady?'Chưa đăng nhập':'Đang kiểm tra tài khoản…');document.getElementById('profile-role').textContent=role;document.getElementById('profile-permission-note').textContent=note;document.getElementById('profile-local-count').textContent=state.tracks.length;document.getElementById('profile-liked-count').textContent=likedTracks().length;const loginButton=document.getElementById('profile-login');loginButton.hidden=!!user;loginButton.disabled=false;loginButton.textContent=state.supabase?'Đăng nhập tài khoản':state.accountReady?'Thử kết nối đăng nhập':'Đang kết nối đăng nhập…';document.getElementById('profile-upload').hidden=!state.canUpload;document.getElementById('profile-signout').hidden=!user;document.getElementById('profile-admin-tools').hidden=!state.admin;document.getElementById('profile-edit-form').hidden=!user;document.getElementById('settings-login-note').hidden=!!user;if(user&&els['profile-display-name'])els['profile-display-name'].value=state.profile.displayName||fallbackName;}
+function userMetadataName(user){const meta=user?.user_metadata||{};return String(meta.full_name||meta.name||meta.preferred_username||'').trim();}
+function userMetadataAvatar(user){const meta=user?.user_metadata||{};const url=String(meta.avatar_url||meta.picture||'').trim();return /^https?:\/\//i.test(url)?url:'';}
+function resolveMediaUrl(path){if(!path)return '';if(/^https?:\/\//i.test(path))return path;return state.supabase?state.supabase.storage.from(CLOUD_BUCKET).getPublicUrl(path).data.publicUrl:'';}
+function renderProfile(){const user=state.user;const email=user?.email||'';const fallbackName=userMetadataName(user)||(email?email.split('@')[0]:'Người nghe Pink Tune');const name=state.profile.displayName||fallbackName;const avatarUrl=state.profile.avatarUrl||userMetadataAvatar(user);const initials=(name||'PT').trim().slice(0,2).toUpperCase();const role=state.admin?'Quản trị viên':user?'Thành viên':'Khách';const note=state.admin?'Bạn có quyền quản trị, đăng nhạc cộng đồng và mở công cụ quản trị.':user?'Tài khoản được mở miễn phí: bạn có thể đăng nhạc cộng đồng, đồng bộ danh sách phát và chỉnh sửa hồ sơ.':'Đăng nhập miễn phí bằng Google (Gmail) hoặc email để đăng nhạc cộng đồng và đồng bộ danh sách phát — không cần admin duyệt.';const button=document.getElementById('profile-button');const buttonInitials=document.getElementById('profile-button-initials');const buttonImage=document.getElementById('profile-button-image');buttonInitials.textContent=initials;buttonImage.hidden=!avatarUrl;if(avatarUrl)buttonImage.src=avatarUrl;button.setAttribute('aria-label',`Trang cá nhân, ${role}`);document.getElementById('profile-large-avatar-initials').textContent=initials;const largeImage=document.getElementById('profile-large-avatar-image');largeImage.hidden=!avatarUrl;if(avatarUrl)largeImage.src=avatarUrl;document.getElementById('profile-name').textContent=state.admin?'Quản trị viên':name;document.getElementById('profile-email').textContent=email||(state.accountReady?'Chưa đăng nhập':'Đang kiểm tra tài khoản…');document.getElementById('profile-role').textContent=role;document.getElementById('profile-permission-note').textContent=note;document.getElementById('profile-local-count').textContent=state.tracks.length;document.getElementById('profile-liked-count').textContent=likedTracks().length;if(els['home-auth-card'])els['home-auth-card'].hidden=!state.accountReady||!!user;if(els['profile-google-login'])els['profile-google-login'].hidden=!!user;const loginButton=document.getElementById('profile-login');loginButton.hidden=!!user;loginButton.disabled=false;loginButton.textContent=state.supabase?'Đăng nhập / Đăng ký bằng Email':state.accountReady?'Thử kết nối đăng nhập':'Đang kết nối đăng nhập…';document.getElementById('profile-upload').hidden=!user;document.getElementById('profile-signout').hidden=!user;document.getElementById('profile-admin-tools').hidden=!state.admin;document.getElementById('profile-edit-form').hidden=!user;document.getElementById('settings-login-note').hidden=!!user;if(user&&els['profile-display-name'])els['profile-display-name'].value=state.profile.displayName||fallbackName;}
 
 async function importFiles(files){const audioFiles=[...files].filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name));if(!audioFiles.length){toast('Không tìm thấy tệp âm thanh phù hợp.');return;}let added=0;for(const file of audioFiles){const relativePath=file.webkitRelativePath||'';const folder=relativePath?relativePath.split('/')[0]:'Nhạc của tôi';const track={id:id(),name:file.name,title:titleFromFile(file.name),artist:artistFromFile(file.name),folder,size:file.size,type:file.type,addedAt:Date.now()+added,liked:false,blob:file};try{await putTrack(track);state.tracks.push(track);added++;}catch{toast('Không đủ dung lượng để lưu thêm nhạc.');break;}}fileInput.value='';folderInput.value='';render();toast(`Đã thêm ${added} bài hát vào thư viện.`);if(added&&state.tracks.length===added)playTrack(state.tracks[0].id);}
 
@@ -485,18 +538,115 @@ function renderPlaylists(){
   document.getElementById('playlist-add-toggle').onclick=()=>{const picker=els['playlist-add-picker'];picker.hidden=!picker.hidden;if(!picker.hidden)renderPlaylistPicker(playlist);};
 }
 function renderPlaylistPicker(playlist){const candidates=allTracks().filter(track=>!playlist.trackIds.includes(track.id));if(!candidates.length){els['playlist-add-picker'].innerHTML='<p class="muted">Không còn bài hát để thêm.</p>';return;}els['playlist-add-picker'].innerHTML=candidates.map(track=>`<button class="playlist-pick-row" data-pick-track="${escapeHTML(track.id)}"><span class="playlist-pick-cover">${track.coverUrl?`<img src="${escapeHTML(track.coverUrl)}" alt="" loading="lazy">`:'♫'}</span><span><b>${escapeHTML(track.title)}</b><small>${escapeHTML(track.artist)}</small></span><strong>＋</strong></button>`).join('');els['playlist-add-picker'].querySelectorAll('[data-pick-track]').forEach(button=>button.addEventListener('click',()=>addToPlaylist(playlist.id,button.dataset.pickTrack)));}
-async function loadUserProfile(){if(!state.supabase||!state.user)return;const {data,error}=await state.supabase.from('pink_tune_profiles').select('display_name,avatar_path').eq('user_id',state.user.id).maybeSingle();if(error){console.warn('Pink Tune profile table is not ready:',error.message);state.profile={displayName:'',avatarPath:'',avatarUrl:''};return;}state.profile={displayName:data?.display_name||'',avatarPath:data?.avatar_path||'',avatarUrl:data?.avatar_path?state.supabase.storage.from(CLOUD_BUCKET).getPublicUrl(data.avatar_path).data.publicUrl:''};}
+async function loadUserProfile(){if(!state.supabase||!state.user)return;const metaName=userMetadataName(state.user);const metaAvatar=userMetadataAvatar(state.user);const {data,error}=await state.supabase.from('pink_tune_profiles').select('display_name,avatar_path').eq('user_id',state.user.id).maybeSingle();if(error){console.warn('Pink Tune profile table is not ready:',error.message);state.profile={displayName:metaName,avatarPath:'',avatarUrl:metaAvatar};return;}if(!data&&metaName.length>=2){const seedName=metaName.slice(0,60);state.profile={displayName:seedName,avatarPath:metaAvatar,avatarUrl:metaAvatar};try{await state.supabase.from('pink_tune_profiles').upsert({user_id:state.user.id,display_name:seedName,avatar_path:metaAvatar||null,updated_at:new Date().toISOString()},{onConflict:'user_id',ignoreDuplicates:true});}catch{}return;}state.profile={displayName:data?.display_name||metaName,avatarPath:data?.avatar_path||'',avatarUrl:resolveMediaUrl(data?.avatar_path)||metaAvatar};}
 async function saveUserProfile(event){event.preventDefault();if(!state.supabase||!state.user)return;const displayName=els['profile-display-name'].value.trim();const avatarFile=els['profile-avatar-file'].files[0];if(displayName.length<2||displayName.length>60){toast('Tên hiển thị cần dài từ 2 đến 60 ký tự.');return;}if(avatarFile&&(!['image/jpeg','image/png','image/webp'].includes(avatarFile.type)||avatarFile.size>5*1024*1024)){toast('Ảnh đại diện cần là JPG, PNG hoặc WebP và tối đa 5 MB.');return;}const button=els['profile-save-button'];button.disabled=true;button.textContent='Đang lưu…';let avatarPath=state.profile.avatarPath;try{if(avatarFile){const extension={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[avatarFile.type];avatarPath=`profiles/${state.user.id}/${crypto.randomUUID()}.${extension}`;const {error}=await state.supabase.storage.from(CLOUD_BUCKET).upload(avatarPath,avatarFile,{cacheControl:'3600',upsert:false,contentType:avatarFile.type});if(error)throw error;}const {error}=await state.supabase.from('pink_tune_profiles').upsert({user_id:state.user.id,display_name:displayName,avatar_path:avatarPath||null,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;await loadUserProfile();renderProfile();await loadCommunityTracks();toast('Đã cập nhật trang cá nhân.');}catch(error){console.error(error);toast(`Không lưu được hồ sơ: ${error.message}. Hãy chạy migration Supabase mới.`);}finally{button.disabled=false;button.textContent='Lưu hồ sơ';}}
 const CLOUD_BUCKET='pink-tune-music';
-async function loadCommunityTracks(){if(!state.supabase)return;state.communityLoading=true;renderShared();let {data,error}=await state.supabase.from('pink_tune_tracks').select('id,title,artist,storage_path,cover_path,uploader_id,created_at,duration_seconds').eq('is_published',true).order('created_at',{ascending:false});let hasMediaColumns=true;if(error&&/cover_path|uploader_id|schema cache|column/i.test(error.message||'')){hasMediaColumns=false;({data,error}=await state.supabase.from('pink_tune_tracks').select('id,title,artist,storage_path,created_at,duration_seconds').eq('is_published',true).order('created_at',{ascending:false}));}state.communityLoading=false;if(error){console.error(error);els['cloud-status'].textContent='Không tải được thư viện chung. Kiểm tra cấu hình Supabase và SQL.';state.sharedTracks=[];render();restorePlayback();return;}let profileMap=new Map();if(hasMediaColumns){const uploaderIds=[...new Set((data||[]).map(row=>row.uploader_id).filter(Boolean))];if(uploaderIds.length){const {data:profiles,error:profileError}=await state.supabase.from('pink_tune_profiles').select('user_id,display_name,avatar_path').in('user_id',uploaderIds);if(!profileError)profileMap=new Map((profiles||[]).map(profile=>[profile.user_id,profile]));}}const likedIds=new Set(parseStoredArray('pink-tune-liked-shared'));state.sharedTracks=(data||[]).map(row=>{const profile=profileMap.get(row.uploader_id);return {id:row.id,title:row.title,artist:row.artist,duration:row.duration_seconds?formatTime(row.duration_seconds):'',createdAt:row.created_at,addedAt:Date.parse(row.created_at)||Date.now(),audioUrl:state.supabase.storage.from(CLOUD_BUCKET).getPublicUrl(row.storage_path).data.publicUrl,coverUrl:row.cover_path?state.supabase.storage.from(CLOUD_BUCKET).getPublicUrl(row.cover_path).data.publicUrl:'',uploaderId:row.uploader_id||'',uploaderName:row.uploader_id?(profile?.display_name||'Người dùng Pink Tune'):'',uploaderAvatarUrl:profile?.avatar_path?state.supabase.storage.from(CLOUD_BUCKET).getPublicUrl(profile.avatar_path).data.publicUrl:'',isShared:true,liked:likedIds.has(row.id)};});render();restorePlayback();mergePendingQueue();}
-function showCloudLogin(message){state.admin=false;state.canUpload=false;els['admin-login-form'].hidden=false;els['admin-upload-form'].hidden=true;els['admin-folder-link'].hidden=true;els['admin-account-create'].hidden=true;els['cloud-status'].textContent=message;}
+async function loadCommunityTracks(){if(!state.supabase)return;state.communityLoading=true;renderShared();let {data,error}=await state.supabase.from('pink_tune_tracks').select('id,title,artist,storage_path,cover_path,uploader_id,created_at,duration_seconds').eq('is_published',true).order('created_at',{ascending:false});let hasMediaColumns=true;if(error&&/cover_path|uploader_id|schema cache|column/i.test(error.message||'')){hasMediaColumns=false;({data,error}=await state.supabase.from('pink_tune_tracks').select('id,title,artist,storage_path,created_at,duration_seconds').eq('is_published',true).order('created_at',{ascending:false}));}state.communityLoading=false;if(error){console.error(error);els['cloud-status'].textContent='Không tải được thư viện chung. Kiểm tra cấu hình Supabase và SQL.';state.sharedTracks=[];render();restorePlayback();return;}let profileMap=new Map();if(hasMediaColumns){const uploaderIds=[...new Set((data||[]).map(row=>row.uploader_id).filter(Boolean))];if(uploaderIds.length){const {data:profiles,error:profileError}=await state.supabase.from('pink_tune_profiles').select('user_id,display_name,avatar_path').in('user_id',uploaderIds);if(!profileError)profileMap=new Map((profiles||[]).map(profile=>[profile.user_id,profile]));}}const likedIds=new Set(parseStoredArray('pink-tune-liked-shared'));state.sharedTracks=(data||[]).map(row=>{const profile=profileMap.get(row.uploader_id);return {id:row.id,title:row.title,artist:row.artist,duration:row.duration_seconds?formatTime(row.duration_seconds):'',createdAt:row.created_at,addedAt:Date.parse(row.created_at)||Date.now(),audioUrl:state.supabase.storage.from(CLOUD_BUCKET).getPublicUrl(row.storage_path).data.publicUrl,coverUrl:row.cover_path?state.supabase.storage.from(CLOUD_BUCKET).getPublicUrl(row.cover_path).data.publicUrl:'',uploaderId:row.uploader_id||'',uploaderName:row.uploader_id?(profile?.display_name||'Người dùng Pink Tune'):'',uploaderAvatarUrl:resolveMediaUrl(profile?.avatar_path),isShared:true,liked:likedIds.has(row.id)};});render();restorePlayback();mergePendingQueue();}
+function oauthRedirectUrl(){return /^https?:$/.test(location.protocol)?new URL('./',location.href).href:undefined;}
+function formatAuthError(message=''){
+  const text=String(message||'').trim();
+  if(/invalid login credentials/i.test(text))return 'Sai email hoặc mật khẩu.';
+  if(/email not confirmed/i.test(text))return 'Email chưa được xác nhận. Hãy mở hộp thư Gmail để bấm liên kết xác nhận rồi đăng nhập.';
+  if(/user already registered|already exists/i.test(text))return 'Email này đã có tài khoản. Hãy chuyển sang tab Đăng nhập.';
+  if(/password should be at least/i.test(text))return 'Mật khẩu cần có ít nhất 6 ký tự.';
+  if(/unsupported provider|provider is not enabled/i.test(text))return 'Đăng nhập Google (Gmail) chưa được bật trên Supabase (Authentication → Providers → Google). Trong lúc chờ bật, bạn có thể tự đăng ký miễn phí bằng Email ngay bên dưới.';
+  if(/signups not allowed/i.test(text))return 'Đăng ký tự do đang bị tắt trong cấu hình Supabase.';
+  return text||'lỗi kết nối';
+}
+function setAuthMode(mode='signin'){
+  state.authMode=mode==='signup'?'signup':'signin';
+  const signup=state.authMode==='signup';
+  els['auth-tab-signin']?.classList.toggle('active',!signup);
+  els['auth-tab-signup']?.classList.toggle('active',signup);
+  els['auth-tab-signin']?.setAttribute('aria-selected',String(!signup));
+  els['auth-tab-signup']?.setAttribute('aria-selected',String(signup));
+  if(els['auth-signup-fields'])els['auth-signup-fields'].hidden=!signup;
+  const pwd=document.getElementById('admin-password');
+  const confirmPwd=document.getElementById('admin-password-confirm');
+  if(pwd)pwd.setAttribute('autocomplete',signup?'new-password':'current-password');
+  if(confirmPwd)confirmPwd.required=signup;
+  if(els['auth-submit-button'])els['auth-submit-button'].textContent=signup?'Tạo tài khoản miễn phí':'Đăng nhập';
+}
+function setGoogleButtonsDisabled(disabled){document.querySelectorAll('[data-google-login]').forEach(btn=>{btn.disabled=disabled;});}
+async function checkGoogleAuthAvailability(){
+  const config=window.PINK_TUNE_CONFIG||{};
+  if(!config.supabaseUrl||!config.supabasePublishableKey)return null;
+  try{
+    const res=await fetchWithTimeout(`${config.supabaseUrl}/auth/v1/settings`,{headers:{apikey:config.supabasePublishableKey}});
+    if(!res.ok)return null;
+    const data=await res.json();
+    state.googleAuthEnabled=Boolean(data?.external?.google);
+    return state.googleAuthEnabled;
+  }catch{
+    return null;
+  }
+}
+async function signInWithGoogle(){
+  if(!state.supabase)await initCloud();
+  if(!state.supabase){
+    els['cloud-status'].textContent='Chưa kết nối được Supabase. Kiểm tra kết nối Internet rồi thử lại.';
+    els['cloud-retry'].hidden=false;
+    if(!els['admin-dialog'].open)openDialog(els['admin-dialog'],'admin');
+    toast('Chưa kết nối được máy chủ tài khoản.');
+    return;
+  }
+  setGoogleButtonsDisabled(true);
+  try{
+    const enabled=state.googleAuthEnabled===true?true:await checkGoogleAuthAvailability();
+    if(enabled===false){
+      const msg=formatAuthError('provider is not enabled');
+      els['cloud-status'].textContent=msg;
+      setAuthMode('signup');
+      if(!els['admin-dialog'].open)openDialog(els['admin-dialog'],'admin');
+      toast('Google (Gmail) đang chờ bật trên Supabase. Bạn có thể đăng ký miễn phí bằng Email bên dưới.',5000);
+      return;
+    }
+    els['cloud-status'].textContent='Đang mở chọn tài khoản Google (Gmail)…';
+    const redirectTo=oauthRedirectUrl();
+    const {error}=await withTimeout(
+      state.supabase.auth.signInWithOAuth({
+        provider:'google',
+        options:{...(redirectTo?{redirectTo}:{}),queryParams:{prompt:'select_account'}}
+      }),
+      15000,
+      'Mở đăng nhập Google mất quá lâu. Kiểm tra kết nối Internet rồi thử lại.'
+    );
+    if(error)throw error;
+  }catch(error){
+    console.error('Đăng nhập Google thất bại:',error);
+    const msg=formatAuthError(error.message);
+    els['cloud-status'].textContent=`Không mở được đăng nhập Google: ${msg}`;
+    if(!els['admin-dialog'].open)openDialog(els['admin-dialog'],'admin');
+    toast(`Không mở được đăng nhập Google: ${msg}`,4500);
+  }finally{
+    setGoogleButtonsDisabled(false);
+  }
+}
+function consumeOAuthCallbackError(){
+  const query=new URLSearchParams(location.search);
+  const hash=new URLSearchParams(location.hash.replace(/^#/,''));
+  const errorDesc=query.get('error_description')||hash.get('error_description')||query.get('error')||hash.get('error');
+  return errorDesc?formatAuthError(errorDesc):'';
+}
+function stripOAuthUrlParams(){
+  try{
+    const url=new URL(location.href);
+    let changed=false;
+    for(const key of ['code','state','error','error_code','error_description']){
+      if(url.searchParams.has(key)){url.searchParams.delete(key);changed=true;}
+    }
+    if(/access_token=|refresh_token=|error=|error_description=/.test(url.hash)){url.hash='';changed=true;}
+    if(changed)history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+  }catch{}
+}
+function showCloudLogin(message){state.admin=false;state.canUpload=false;if(els['auth-dialog-eyebrow'])els['auth-dialog-eyebrow'].textContent='PINK TUNE MIỄN PHÍ';if(els['auth-dialog-title'])els['auth-dialog-title'].textContent='Đăng nhập để đăng nhạc';if(els['auth-dialog-description'])els['auth-dialog-description'].textContent='Đăng nhập miễn phí bằng Google (Gmail) hoặc tự tạo tài khoản bằng email — không cần duyệt qua admin.';if(els['auth-guest-panel'])els['auth-guest-panel'].hidden=false;els['admin-login-form'].hidden=false;els['admin-upload-form'].hidden=true;els['admin-folder-link'].hidden=true;els['admin-account-create'].hidden=true;els['cloud-status'].textContent=message;}
 function fetchWithTimeout(input,options={}){const controller=new AbortController();const callerSignal=options.signal;const abortFromCaller=()=>controller.abort();if(callerSignal?.aborted)controller.abort();else callerSignal?.addEventListener('abort',abortFromCaller,{once:true});const timer=setTimeout(()=>controller.abort(),8000);return fetch(input,{...options,signal:controller.signal}).finally(()=>{clearTimeout(timer);callerSignal?.removeEventListener('abort',abortFromCaller);});}
 function withTimeout(promise,milliseconds,message){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),milliseconds);})]).finally(()=>clearTimeout(timer));}
 function refreshAccountDataInBackground(){const tasks=[refreshAdminPanel(),loadUserProfile(),loadCommunityTracks()];if(state.db)tasks.push(loadPlaylists());void Promise.allSettled(tasks).then(results=>{results.filter(result=>result.status==='rejected').forEach(result=>console.warn('Không tải được một phần dữ liệu tài khoản Pink Tune:',result.reason));renderProfile();});}
-function installAuthListener(){if(state.authListenerInstalled||!state.supabase)return;state.authListenerInstalled=true;state.supabase.auth.onAuthStateChange((event,session)=>{if(event==='INITIAL_SESSION')return;state.user=session?.user||null;state.profile={displayName:'',avatarPath:'',avatarUrl:''};state.accountReady=true;state.playHistory=parseStoredArray(historyStorageKey());renderProfile();setTimeout(async()=>{if(session?.user){try{const {data:{user}}=await state.supabase.auth.getUser();if(user){state.user=user;renderProfile();}}catch{}}refreshAccountDataInBackground();},0);});}
-async function refreshAdminPanel(){if(!state.supabase){showCloudLogin('Chưa kết nối được Supabase. Kiểm tra kết nối Internet rồi thử lại.');els['admin-login-form'].querySelector('button[type="submit"]').disabled=true;els['cloud-retry'].hidden=false;return;}els['cloud-status'].textContent='Đang kiểm tra phiên đăng nhập…';els['cloud-retry'].hidden=true;els['admin-login-form'].querySelector('button[type="submit"]').disabled=false;try{const {data:{session}}=await withTimeout(state.supabase.auth.getSession(),9000,'Supabase phản hồi quá chậm (hơn 9 giây).');if(!session){showCloudLogin('Đăng nhập tài khoản được cấp quyền để đăng nhạc công khai.');return;}const [adminResult,uploaderResult]=await withTimeout(Promise.all([state.supabase.rpc('is_pink_tune_admin'),state.supabase.rpc('can_upload_pink_tune')]),9000,'Kiểm tra quyền tài khoản quá chậm (hơn 9 giây).');if(adminResult.error&&uploaderResult.error)throw new Error(adminResult.error.message||uploaderResult.error.message||'Không kiểm tra được quyền tài khoản.');state.admin=!adminResult.error&&adminResult.data===true;state.canUpload=state.admin||(!uploaderResult.error&&uploaderResult.data===true);els['admin-login-form'].hidden=state.canUpload;els['admin-upload-form'].hidden=!state.canUpload;els['admin-folder-link'].hidden=!state.admin;els['admin-account-create'].hidden=!state.admin;els['cloud-status'].textContent=state.admin?`Đã đăng nhập quản trị: ${session.user.email}`:state.canUpload?`Đã đăng nhập tài khoản đăng nhạc: ${session.user.email}`:'Tài khoản này chưa được cấp quyền đăng nhạc.';}catch(error){console.error('Không kiểm tra được trạng thái đăng nhập Pink Tune:',error);showCloudLogin(`Không kiểm tra được tài khoản: ${error.message||'lỗi kết nối Supabase'}. Hãy thử kết nối lại.`);els['cloud-retry'].hidden=false;}}
+function installAuthListener(){if(state.authListenerInstalled||!state.supabase)return;state.authListenerInstalled=true;state.supabase.auth.onAuthStateChange((event,session)=>{if(event==='INITIAL_SESSION')return;state.user=session?.user||null;state.canUpload=!!session?.user;state.profile={displayName:'',avatarPath:'',avatarUrl:''};state.accountReady=true;state.playHistory=parseStoredArray(historyStorageKey());renderProfile();setTimeout(async()=>{if(session?.user){try{const {data:{user}}=await state.supabase.auth.getUser();if(user){state.user=user;renderProfile();}}catch{}}refreshAccountDataInBackground();},0);});}
+async function refreshAdminPanel(){if(!state.supabase){showCloudLogin('Chưa kết nối được Supabase. Kiểm tra kết nối Internet rồi thử lại.');els['admin-login-form'].querySelector('button[type="submit"]').disabled=true;els['cloud-retry'].hidden=false;return;}els['cloud-status'].textContent='Đang kiểm tra phiên đăng nhập…';els['cloud-retry'].hidden=true;els['admin-login-form'].querySelector('button[type="submit"]').disabled=false;try{const {data:{session}}=await withTimeout(state.supabase.auth.getSession(),9000,'Supabase phản hồi quá chậm (hơn 9 giây).');if(!session){showCloudLogin('Đăng nhập miễn phí bằng Google (Gmail) hoặc tự tạo tài khoản email để đăng nhạc công khai.');renderProfile();return;}state.user=session.user;let isAdmin=false;try{const adminResult=await withTimeout(state.supabase.rpc('is_pink_tune_admin'),9000,'Kiểm tra quyền tài khoản quá chậm (hơn 9 giây).');isAdmin=!adminResult.error&&adminResult.data===true;}catch{}state.admin=isAdmin;state.canUpload=true;if(els['auth-dialog-eyebrow'])els['auth-dialog-eyebrow'].textContent='PINK TUNE STUDIO';if(els['auth-dialog-title'])els['auth-dialog-title'].textContent='Đăng nhạc cho mọi người';if(els['auth-dialog-description'])els['auth-dialog-description'].textContent='Tệp tải lên sẽ được lưu trực tuyến để mọi người mở Pink Tune và nghe.';if(els['auth-guest-panel'])els['auth-guest-panel'].hidden=true;els['admin-login-form'].hidden=true;els['admin-upload-form'].hidden=false;els['admin-folder-link'].hidden=!state.admin;els['admin-account-create'].hidden=!state.admin;els['cloud-status'].textContent=state.admin?`Đã đăng nhập quản trị: ${session.user.email}`:`Đã đăng nhập: ${session.user.email} — bạn có thể đăng nhạc miễn phí.`;renderProfile();}catch(error){console.error('Không kiểm tra được trạng thái đăng nhập Pink Tune:',error);showCloudLogin(`Không kiểm tra được tài khoản: ${error.message||'lỗi kết nối Supabase'}. Hãy thử kết nối lại.`);els['cloud-retry'].hidden=false;}}
 async function createUploaderAccount(){if(!state.supabase||!state.admin)return;const email=document.getElementById('new-uploader-email').value.trim().toLowerCase();const password=document.getElementById('new-uploader-password').value;const confirmation=document.getElementById('new-uploader-password-confirm').value;if(!/^\S+@\S+\.\S+$/.test(email)||password.length<8||password.length>128){els['cloud-status'].textContent='Nhập email hợp lệ và mật khẩu dài từ 8 đến 128 ký tự.';return;}if(password!==confirmation){els['cloud-status'].textContent='Hai mật khẩu chưa khớp.';return;}const button=els['create-uploader-button'];button.disabled=true;button.textContent='Đang tạo tài khoản…';els['cloud-status'].textContent='Đang tạo tài khoản đăng nhạc…';let result;try{result=await state.supabase.functions.invoke('admin-create-uploader',{body:{email,password}});}catch(error){result={error};}button.disabled=false;button.textContent='＋ Tạo tài khoản thường';if(result.error){let message=result.error.message||'Lỗi kết nối';try{const details=await result.error.context?.json();if(details?.error)message=details.error;}catch{}els['cloud-status'].textContent=`Không tạo được tài khoản: ${message}`;return;}document.getElementById('new-uploader-email').value='';document.getElementById('new-uploader-password').value='';document.getElementById('new-uploader-password-confirm').value='';els['cloud-status'].textContent=`Đã tạo tài khoản đăng nhạc: ${result.data.email}. Hãy gửi email và mật khẩu cho người dùng.`;}
-async function initCloud(){const config=window.PINK_TUNE_CONFIG||{};els['cloud-status'].textContent='Đang kết nối Supabase…';els['cloud-retry'].hidden=true;if(!config.supabaseUrl||!config.supabasePublishableKey){showCloudLogin('Thiếu cấu hình Supabase. Hãy kiểm tra tệp supabase-config.js.');els['admin-login-form'].querySelector('button[type="submit"]').disabled=true;els['cloud-retry'].hidden=false;state.accountReady=true;renderProfile();return;}if(!window.supabase?.createClient){showCloudLogin('Không tải được thư viện kết nối Supabase. Kiểm tra Internet rồi thử lại.');els['admin-login-form'].querySelector('button[type="submit"]').disabled=true;els['cloud-retry'].hidden=false;state.accountReady=true;renderProfile();return;}try{state.supabase=state.supabase||window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});installAuthListener();renderProfile();els['cloud-status'].textContent='Đang kiểm tra phiên đăng nhập…';const {data:{session}}=await withTimeout(state.supabase.auth.getSession(),9000,'Supabase phản hồi quá chậm (hơn 9 giây).');state.user=session?.user||null;if(session?.user){try{const {data:{user}}=await state.supabase.auth.getUser();if(user)state.user=user;}catch{}}state.accountReady=true;state.playHistory=parseStoredArray(historyStorageKey());renderProfile();refreshAccountDataInBackground();}catch(error){console.error('Không khởi tạo được Pink Tune Cloud:',error);state.accountReady=true;showCloudLogin(`Kết nối Supabase thất bại: ${error.message||'lỗi mạng'}. Hãy thử lại.`);els['admin-login-form'].querySelector('button[type="submit"]').disabled=!state.supabase;els['cloud-retry'].hidden=false;renderProfile();}}
+async function initCloud(){const config=window.PINK_TUNE_CONFIG||{};els['cloud-status'].textContent='Đang kết nối Supabase…';els['cloud-retry'].hidden=true;const oauthError=consumeOAuthCallbackError();if(!config.supabaseUrl||!config.supabasePublishableKey){showCloudLogin('Thiếu cấu hình Supabase. Hãy kiểm tra tệp supabase-config.js.');els['admin-login-form'].querySelector('button[type="submit"]').disabled=true;els['cloud-retry'].hidden=false;state.accountReady=true;renderProfile();return;}if(!window.supabase?.createClient){showCloudLogin('Không tải được thư viện kết nối Supabase. Kiểm tra Internet rồi thử lại.');els['admin-login-form'].querySelector('button[type="submit"]').disabled=true;els['cloud-retry'].hidden=false;state.accountReady=true;renderProfile();return;}try{state.supabase=state.supabase||window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});installAuthListener();renderProfile();void checkGoogleAuthAvailability();els['cloud-status'].textContent='Đang kiểm tra phiên đăng nhập…';const {data:{session}}=await withTimeout(state.supabase.auth.getSession(),9000,'Supabase phản hồi quá chậm (hơn 9 giây).');stripOAuthUrlParams();state.user=session?.user||null;state.canUpload=!!session?.user;if(session?.user){try{const {data:{user}}=await state.supabase.auth.getUser();if(user)state.user=user;}catch{}}state.accountReady=true;state.playHistory=parseStoredArray(historyStorageKey());renderProfile();if(oauthError){toast(`Đăng nhập Google không thành công: ${oauthError}`,5000);els['cloud-status'].textContent=`Đăng nhập Google không thành công: ${oauthError}`;}refreshAccountDataInBackground();}catch(error){console.error('Không khởi tạo được Pink Tune Cloud:',error);state.accountReady=true;showCloudLogin(`Kết nối Supabase thất bại: ${error.message||'lỗi mạng'}. Hãy thử lại.`);els['admin-login-form'].querySelector('button[type="submit"]').disabled=!state.supabase;els['cloud-retry'].hidden=false;renderProfile();}}
 async function uploadLargeAudio(file,storagePath){const config=window.PINK_TUNE_CONFIG;const {data:{session}}=await state.supabase.auth.getSession();if(!session)throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');if(!window.tus?.Upload)throw new Error('Không tải được trình tải tệp lớn. Hãy tải lại trang.');const projectHost=new URL(config.supabaseUrl).hostname;const projectRef=projectHost.split('.')[0];return new Promise((resolve,reject)=>{const upload=new window.tus.Upload(file,{endpoint:`https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`,retryDelays:[0,3000,5000,10000,20000],headers:{authorization:`Bearer ${session.access_token}`,apikey:config.supabasePublishableKey,'x-upsert':'false'},uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,metadata:{bucketName:CLOUD_BUCKET,objectName:storagePath,contentType:file.type||'application/octet-stream',cacheControl:'3600'},chunkSize:6*1024*1024,onError:reject,onProgress:(sent,total)=>{els['cloud-status'].textContent=`Đang tải lên ${Math.floor(sent/total*100)}%…`;},onSuccess:()=>resolve()});upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start();}).catch(reject);});}
 function formatUploadSize(bytes){const value=Number(bytes)||0;if(value<1024)return `${value} B`;const units=['KB','MB','GB'];const unit=Math.min(Math.floor(Math.log(value)/Math.log(1024))-1,units.length-1);return `${(value/1024**(unit+1)).toLocaleString('vi-VN',{maximumFractionDigits:1})} ${units[unit]}`;}
 async function sha256Buffer(buffer){if(!crypto.subtle)throw new Error('Trình duyệt hiện tại không hỗ trợ kiểm tra tệp an toàn.');const digest=await crypto.subtle.digest('SHA-256',buffer);return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');}
@@ -601,11 +751,74 @@ audio.addEventListener('timeupdate',()=>{const progress=Number.isFinite(audio.du
 els['search-input'].addEventListener('input',e=>{state.query=e.target.value;if(state.query&&!document.querySelector('#view-search').classList.contains('active'))showView('search');renderSearch();});document.getElementById('queue-button').addEventListener('click',()=>openDialog(els['queue-dialog'],'queue'));document.getElementById('close-queue').addEventListener('click',()=>closeDialog(els['queue-dialog'],'queue'));
 els['queue-dialog'].addEventListener('cancel',event=>{event.preventDefault();closeDialog(els['queue-dialog'],'queue');});
 document.getElementById('artist-back').addEventListener('click',()=>history.back());
-document.getElementById('admin-button').addEventListener('click',async()=>{openDialog(els['admin-dialog'],'admin');await refreshAdminPanel();});document.getElementById('close-admin').addEventListener('click',()=>closeDialog(els['admin-dialog'],'admin'));els['admin-dialog'].addEventListener('cancel',event=>{event.preventDefault();closeDialog(els['admin-dialog'],'admin');});document.getElementById('cloud-retry').addEventListener('click',async()=>{await initCloud();});document.getElementById('admin-login-form').addEventListener('submit',async event=>{event.preventDefault();if(!state.supabase){els['cloud-status'].textContent='Chưa kết nối được Supabase. Thử kết nối lại trước khi đăng nhập.';els['cloud-retry'].hidden=false;return;}const email=document.getElementById('admin-email').value;const password=document.getElementById('admin-password').value;const submitButton=els['admin-login-form'].querySelector('button[type="submit"]');submitButton.disabled=true;els['cloud-status'].textContent='Đang đăng nhập…';try{const {error}=await withTimeout(state.supabase.auth.signInWithPassword({email,password}),20000,'Đăng nhập mất hơn 20 giây. Kiểm tra kết nối Internet rồi thử lại.');if(error){els['cloud-status'].textContent=`Đăng nhập thất bại: ${error.message}`;return;}await refreshAdminPanel();}catch(error){console.error('Đăng nhập Pink Tune thất bại:',error);els['cloud-status'].textContent=`Không kết nối được để đăng nhập: ${error.message||'lỗi mạng'}. Hãy thử lại.`;els['cloud-retry'].hidden=false;}finally{submitButton.disabled=false;}});document.getElementById('admin-upload-form').addEventListener('submit',uploadCommunityTrack);document.getElementById('admin-signout').addEventListener('click',async()=>{await state.supabase?.auth.signOut();await refreshAdminPanel();});els['create-uploader-button'].addEventListener('click',createUploaderAccount);
-async function openProfileStudio(){openDialog(els['admin-dialog'],'admin');if(!state.supabase)await initCloud();await refreshAdminPanel();}
-document.getElementById('profile-login').addEventListener('click',openProfileStudio);
-document.getElementById('profile-upload').addEventListener('click',openProfileStudio);
-document.getElementById('profile-admin-upload').addEventListener('click',openProfileStudio);
+document.getElementById('admin-button').addEventListener('click',async()=>{openDialog(els['admin-dialog'],'admin');await refreshAdminPanel();});document.getElementById('close-admin').addEventListener('click',()=>closeDialog(els['admin-dialog'],'admin'));els['admin-dialog'].addEventListener('cancel',event=>{event.preventDefault();closeDialog(els['admin-dialog'],'admin');});document.getElementById('cloud-retry').addEventListener('click',async()=>{await initCloud();});
+document.querySelectorAll('[data-google-login]').forEach(btn=>btn.addEventListener('click',signInWithGoogle));
+document.querySelectorAll('[data-auth-mode]').forEach(btn=>btn.addEventListener('click',()=>setAuthMode(btn.dataset.authMode)));
+document.getElementById('admin-login-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!state.supabase){els['cloud-status'].textContent='Chưa kết nối được Supabase. Thử kết nối lại trước khi đăng nhập.';els['cloud-retry'].hidden=false;return;}
+  const email=document.getElementById('admin-email').value.trim().toLowerCase();
+  const password=document.getElementById('admin-password').value;
+  const submitButton=els['auth-submit-button']||els['admin-login-form'].querySelector('button[type="submit"]');
+  if(state.authMode==='signup'){
+    const confirmPassword=document.getElementById('admin-password-confirm')?.value||'';
+    const displayName=(document.getElementById('auth-signup-name')?.value||'').trim();
+    if(password.length<6){els['cloud-status'].textContent='Mật khẩu cần có ít nhất 6 ký tự.';return;}
+    if(password!==confirmPassword){els['cloud-status'].textContent='Hai mật khẩu nhập lại chưa khớp.';return;}
+    submitButton.disabled=true;
+    els['cloud-status'].textContent='Đang tạo tài khoản miễn phí…';
+    try{
+      const redirectTo=oauthRedirectUrl();
+      const {data,error}=await withTimeout(
+        state.supabase.auth.signUp({
+          email,
+          password,
+          options:{...(redirectTo?{emailRedirectTo:redirectTo}:{}),...(displayName?{data:{full_name:displayName}}:{})}
+        }),
+        20000,
+        'Đăng ký mất hơn 20 giây. Kiểm tra kết nối Internet rồi thử lại.'
+      );
+      if(error){els['cloud-status'].textContent=`Đăng ký thất bại: ${formatAuthError(error.message)}`;return;}
+      if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+        setAuthMode('signin');
+        els['cloud-status'].textContent='Email này đã có tài khoản. Hãy nhập mật khẩu để đăng nhập.';
+        return;
+      }
+      if(data.session){
+        await refreshAdminPanel();
+        toast('Đăng ký thành công! Bạn đã có thể đăng nhạc miễn phí.');
+      }else{
+        setAuthMode('signin');
+        els['cloud-status'].textContent=`Đã tạo tài khoản! Hãy mở hộp thư ${email} (kiểm tra cả Spam) để bấm liên kết xác nhận rồi đăng nhập.`;
+        toast('Đã gửi email xác nhận tài khoản.',4500);
+      }
+    }catch(error){
+      console.error('Đăng ký Pink Tune thất bại:',error);
+      els['cloud-status'].textContent=`Không kết nối được để đăng ký: ${formatAuthError(error.message)}. Hãy thử lại.`;
+      els['cloud-retry'].hidden=false;
+    }finally{submitButton.disabled=false;}
+    return;
+  }
+  submitButton.disabled=true;
+  els['cloud-status'].textContent='Đang đăng nhập…';
+  try{
+    const {error}=await withTimeout(state.supabase.auth.signInWithPassword({email,password}),20000,'Đăng nhập mất hơn 20 giây. Kiểm tra kết nối Internet rồi thử lại.');
+    if(error){els['cloud-status'].textContent=`Đăng nhập thất bại: ${formatAuthError(error.message)}`;return;}
+    await refreshAdminPanel();
+    toast('Đăng nhập thành công!');
+  }catch(error){
+    console.error('Đăng nhập Pink Tune thất bại:',error);
+    els['cloud-status'].textContent=`Không kết nối được để đăng nhập: ${formatAuthError(error.message)}. Hãy thử lại.`;
+    els['cloud-retry'].hidden=false;
+  }finally{submitButton.disabled=false;}
+});
+document.getElementById('admin-upload-form').addEventListener('submit',uploadCommunityTrack);document.getElementById('admin-signout').addEventListener('click',async()=>{await state.supabase?.auth.signOut();await refreshAdminPanel();});els['create-uploader-button'].addEventListener('click',createUploaderAccount);
+async function openProfileStudio(mode='signin'){setAuthMode(mode);openDialog(els['admin-dialog'],'admin');if(!state.supabase)await initCloud();await refreshAdminPanel();}
+document.getElementById('profile-login').addEventListener('click',()=>openProfileStudio('signin'));
+els['home-email-login']?.addEventListener('click',()=>openProfileStudio('signin'));
+els['settings-email-login']?.addEventListener('click',()=>openProfileStudio('signin'));
+document.getElementById('profile-upload').addEventListener('click',()=>openProfileStudio('signin'));
+document.getElementById('profile-admin-upload').addEventListener('click',()=>openProfileStudio('signin'));
 document.getElementById('profile-signout').addEventListener('click',async()=>{await state.supabase?.auth.signOut();await refreshAdminPanel();renderProfile();toast('Đã đăng xuất tài khoản.');});
 els['profile-edit-form'].addEventListener('submit',saveUserProfile);
 document.getElementById('back-button').addEventListener('click',()=>history.back());document.getElementById('forward-button').addEventListener('click',()=>history.forward());

@@ -24,7 +24,24 @@ values ('00000000-0000-0000-0000-000000000000')
 on conflict (user_id) do nothing;
 ```
 
-## 3. Tạo tài khoản đăng nhạc thường
+## 3. Bật đăng nhập bằng Google (Gmail) miễn phí
+
+Mọi người dùng đã đăng nhập (bằng Google hoặc tự đăng ký email) đều có thể đăng nhạc cộng đồng miễn phí mà không cần duyệt qua admin. Quyền sửa/xóa bài và Table Editor vẫn giữ riêng cho quản trị viên trong `pink_tune_admins`.
+
+Để nút **Tiếp tục với Google (Gmail)** hiển thị danh sách Gmail và đăng nhập được:
+
+1. Mở [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials), tạo **OAuth client ID** loại **Web application** (nếu chưa cấu hình OAuth consent screen thì chọn **External** và thêm scopes `openid`, `userinfo.email`, `userinfo.profile`).
+2. Thêm **Authorized JavaScript origins**:
+   - `https://baominh2627-del.github.io`
+3. Thêm **Authorized redirect URIs**:
+   - `https://bwngunlfuocytgmqnvxa.supabase.co/auth/v1/callback`
+4. Sao chép **Client ID** và **Client Secret**, mở **Supabase Dashboard → Authentication → Sign In / Providers → Google**, bật **Enable Sign in with Google** và dán 2 khóa vào rồi lưu.
+5. Trong **Supabase Dashboard → Authentication → URL Configuration**:
+   - **Site URL**: `https://baominh2627-del.github.io/free-music/`
+   - **Redirect URLs**: thêm `https://baominh2627-del.github.io/free-music/**` (và `http://127.0.0.1:*/**`, `http://localhost:*/**` nếu thử trên máy).
+6. *(Tùy chọn)* Nếu muốn người tự đăng ký bằng Email vào dùng ngay không cần bấm link xác nhận trong hộp thư, tắt **Confirm email** tại **Authentication → Sign In / Providers → Email**.
+
+## 4. Tạo tài khoản đăng nhạc thường (tùy chọn của admin)
 
 Tài khoản này có thể đăng bài hát nhưng không thấy đường dẫn Table Editor trong app và không có quyền sửa/xóa bài hát.
 

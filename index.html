@@ -49,6 +49,17 @@
 
       <section class="view active" id="view-home">
         <div class="mobile-home-filters" aria-label="Lối tắt thư viện"><button class="mobile-filter active" data-view="home">Tất cả</button><button class="mobile-filter community-filter" data-view="community">Nhạc cộng đồng</button><button class="mobile-filter" data-view="playlists">Danh sách phát</button><button class="mobile-filter" data-view="library">Bài hát</button><button class="mobile-filter" data-view="liked">Đã thích</button><button class="mobile-filter import-filter" id="quick-import" aria-label="Thêm nhạc">＋</button></div>
+        <section class="home-auth-card" id="home-auth-card" aria-labelledby="home-auth-title" hidden>
+          <div class="home-auth-copy">
+            <p class="eyebrow">MIỄN PHÍ · KHÔNG CẦN ADMIN</p>
+            <h2 id="home-auth-title">Đăng nhập bằng Google (Gmail)</h2>
+            <p class="muted">Chọn tài khoản Gmail để đăng nhạc cộng đồng và đồng bộ danh sách phát miễn phí.</p>
+          </div>
+          <div class="home-auth-actions">
+            <button class="google-auth-button" id="home-google-login" data-google-login type="button"><svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.88-3c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.1-6.7-4.93H1.3v3.09A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.32A7.18 7.18 0 0 1 4.92 12c0-.8.14-1.59.38-2.32V6.59H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.41l4-3.09Z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.3 6.59l4 3.09c.94-2.83 3.58-4.93 6.7-4.93Z"/></svg><span>Tiếp tục với Google (Gmail)</span></button>
+            <button class="text-button home-email-login" id="home-email-login" type="button">Đăng nhập hoặc tạo tài khoản bằng email →</button>
+          </div>
+        </section>
         <div class="welcome-row"><div><p class="eyebrow">ÂM NHẠC CỦA RIÊNG BẠN</p><h1>Chào bạn <span>✳</span></h1><p class="muted">Mang những giai điệu yêu thích theo bạn mọi lúc.</p></div><button class="primary-button" id="import-hero">＋ <span>Thêm nhạc từ điện thoại</span></button></div>
         <div class="feature-card"><div class="feature-copy"><span class="feature-tag">NGHE THEO CÁCH CỦA BẠN</span><h2>Thư viện nhạc.<br/>Không giới hạn.</h2><p>Thêm tệp âm thanh của bạn để nghe ngoại tuyến, phát nền và tự do tạo hàng đợi.</p><button class="feature-button" id="feature-import">Chọn nhạc <span>→</span></button></div><div class="feature-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-disc"><div class="disc-label">♪</div></div><div class="art-spark spark-one">✳</div><div class="art-spark spark-two">✦</div></div></div>
         <div class="section-heading home-playlists-heading" id="home-playlists-heading"><div><h2>Danh sách phát</h2><p class="muted">Mở nhanh hoặc phát ngay các danh sách của bạn</p></div><button class="text-button" id="home-playlists-view-all" data-view="playlists">Xem tất cả →</button></div>
@@ -145,10 +156,13 @@
         <div class="profile-grid">
           <article class="profile-card">
             <p class="eyebrow">TÀI KHOẢN</p><h2>Quyền sử dụng</h2>
-            <p id="profile-permission-note" class="profile-note">Bạn có thể nghe nhạc và lưu thư viện riêng trên thiết bị này.</p>
-            <button class="primary-button profile-action" id="profile-login" type="button">Đăng nhập tài khoản</button>
-            <button class="primary-button profile-action" id="profile-upload" type="button" hidden>↑ Đăng nhạc cộng đồng</button>
-            <button class="secondary-button profile-action" id="profile-signout" type="button" hidden>Đăng xuất</button>
+            <p id="profile-permission-note" class="profile-note">Đăng nhập miễn phí bằng Google (Gmail) hoặc email để đăng nhạc cộng đồng và đồng bộ danh sách phát — không cần admin duyệt.</p>
+            <div class="profile-auth-actions">
+              <button class="google-auth-button profile-google-action" id="profile-google-login" data-google-login type="button"><svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.88-3c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.1-6.7-4.93H1.3v3.09A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.32A7.18 7.18 0 0 1 4.92 12c0-.8.14-1.59.38-2.32V6.59H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.41l4-3.09Z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.3 6.59l4 3.09c.94-2.83 3.58-4.93 6.7-4.93Z"/></svg><span>Tiếp tục với Google (Gmail)</span></button>
+              <button class="secondary-button profile-action" id="profile-login" type="button">Đăng nhập / Đăng ký bằng Email</button>
+              <button class="primary-button profile-action" id="profile-upload" type="button" hidden>↑ Đăng nhạc cộng đồng</button>
+              <button class="secondary-button profile-action" id="profile-signout" type="button" hidden>Đăng xuất</button>
+            </div>
           </article>
           <article class="profile-card">
             <p class="eyebrow">THƯ VIỆN CỦA BẠN</p><h2>Âm nhạc cá nhân</h2>
@@ -171,9 +185,12 @@
       <section class="view settings-view" id="view-settings">
         <div class="page-heading settings-page-heading"><p class="eyebrow">CÁ NHÂN HÓA</p><h1>Cài đặt</h1><p class="muted">Chỉnh sửa thông tin hồ sơ hiển thị trên Pink Tune.</p></div>
         <section class="profile-card settings-login-note" id="settings-login-note" hidden>
-          <p class="eyebrow">TÀI KHOẢN</p><h2>Đăng nhập để chỉnh sửa hồ sơ</h2>
+          <p class="eyebrow">TÀI KHOẢN</p><h2>Đăng nhập miễn phí để chỉnh sửa hồ sơ</h2>
           <p class="profile-note">Tên và ảnh đại diện được lưu theo tài khoản Pink Tune của bạn.</p>
-          <button class="primary-button profile-action" data-view="profile" type="button">Mở trang cá nhân để đăng nhập</button>
+          <div class="profile-auth-actions">
+            <button class="google-auth-button profile-google-action" id="settings-google-login" data-google-login type="button"><svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.88-3c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.1-6.7-4.93H1.3v3.09A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.32A7.18 7.18 0 0 1 4.92 12c0-.8.14-1.59.38-2.32V6.59H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.41l4-3.09Z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.3 6.59l4 3.09c.94-2.83 3.58-4.93 6.7-4.93Z"/></svg><span>Tiếp tục với Google (Gmail)</span></button>
+            <button class="secondary-button profile-action" id="settings-email-login" type="button">Đăng nhập / Đăng ký bằng Email</button>
+          </div>
         </section>
         <form class="profile-card profile-edit-form settings-edit-form" id="profile-edit-form" hidden>
           <p class="eyebrow">HỒ SƠ CÔNG KHAI</p><h2>Ảnh đại diện tài khoản</h2>
@@ -337,24 +354,31 @@
   <dialog id="delete-playlist-dialog" class="delete-playlist-dialog" aria-labelledby="delete-playlist-name" aria-describedby="delete-playlist-description"><div class="delete-playlist-alert-icon" aria-hidden="true">!</div><p class="eyebrow">XÁC NHẬN XÓA</p><h2 id="delete-playlist-name">Xóa danh sách?</h2><p class="delete-playlist-description" id="delete-playlist-description">Danh sách sẽ bị xóa. Các bài hát trong thư viện của bạn vẫn được giữ nguyên.</p><div class="delete-playlist-countdown" aria-hidden="true"><strong id="delete-playlist-countdown">5</strong><span>giây</span></div><p class="delete-playlist-status" id="delete-playlist-status" role="status" aria-live="polite">Vui lòng đợi 5 giây trước khi xác nhận.</p><div class="delete-playlist-actions"><button class="primary-button" id="delete-playlist-confirm" type="button" disabled>Đợi 5 giây…</button><button class="secondary-button" id="delete-playlist-cancel" type="button">Hủy</button></div></dialog>
   <dialog id="queue-dialog" class="queue-dialog"><div class="dialog-heading"><div><p class="eyebrow">ĐANG PHÁT</p><h2>Hàng đợi</h2></div><button class="round-button" id="close-queue" aria-label="Đóng">×</button></div><div id="queue-list" class="track-list"></div><div class="empty-state compact" id="queue-empty"><p>Phát một bài hát để tạo hàng đợi.</p></div></dialog>
   <dialog id="admin-dialog" class="admin-dialog">
-    <div class="dialog-heading"><div><p class="eyebrow">PINK TUNE STUDIO</p><h2>Đăng nhạc cho mọi người</h2></div><button class="round-button" id="close-admin" aria-label="Đóng">×</button></div>
-    <p class="admin-description">Tệp tải lên sẽ được lưu trực tuyến để mọi người mở Pink Tune và nghe.</p>
+    <div class="dialog-heading"><div><p class="eyebrow" id="auth-dialog-eyebrow">PINK TUNE MIỄN PHÍ</p><h2 id="auth-dialog-title">Đăng nhập để đăng nhạc</h2></div><button class="round-button" id="close-admin" aria-label="Đóng">×</button></div>
+    <p class="admin-description" id="auth-dialog-description">Đăng nhập miễn phí bằng Google (Gmail) hoặc tự tạo tài khoản bằng email — không cần duyệt qua admin.</p>
     <p class="cloud-status" id="cloud-status" role="status" aria-live="polite">Đang kết nối dịch vụ tài khoản…</p>
     <button class="text-button cloud-retry" id="cloud-retry" type="button" hidden>Thử kết nối lại</button>
-    <a class="upload-help-card" id="upload-help-card" href="https://zalo.me/0372336302" target="_blank" rel="noopener noreferrer" aria-label="Mở Zalo để gửi yêu cầu thêm nhạc, số 0372 336 302">
-      <span class="upload-help-icon" aria-hidden="true">♫</span>
-      <div class="upload-help-copy">
-        <p class="eyebrow">GỬI YÊU CẦU THÊM NHẠC</p>
-        <h3>Muốn Pink Tune thêm bài hát yêu thích?</h3>
-        <p>Gửi ảnh bài hát hoặc ảnh bìa, đường link và nguồn từ bất kỳ nền tảng nào qua Zalo. Admin sẽ xem yêu cầu và hỗ trợ thêm nhạc.</p>
-        <span class="upload-help-link">Nhắn admin qua Zalo <b>0372 336 302</b><span aria-hidden="true">↗</span></span>
+    <div class="auth-guest-panel" id="auth-guest-panel">
+      <button class="google-auth-button" id="google-login-button" data-google-login type="button">
+        <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.88-3c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.1-6.7-4.93H1.3v3.09A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.32A7.18 7.18 0 0 1 4.92 12c0-.8.14-1.59.38-2.32V6.59H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.41l4-3.09Z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.3 6.59l4 3.09c.94-2.83 3.58-4.93 6.7-4.93Z"/></svg>
+        <span>Tiếp tục với Google (Gmail)</span>
+      </button>
+      <p class="auth-google-note">Bấm để hiện danh sách Gmail trên máy và chọn tài khoản đăng nhập ngay.</p>
+      <div class="auth-divider" aria-hidden="true"><span>hoặc dùng email &amp; mật khẩu</span></div>
+      <div class="auth-mode-tabs" role="tablist" aria-label="Chọn đăng nhập hoặc đăng ký">
+        <button class="auth-mode-tab active" id="auth-tab-signin" data-auth-mode="signin" type="button" role="tab" aria-selected="true">Đăng nhập</button>
+        <button class="auth-mode-tab" id="auth-tab-signup" data-auth-mode="signup" type="button" role="tab" aria-selected="false">Đăng ký miễn phí</button>
       </div>
-    </a>
-    <form class="admin-form" id="admin-login-form">
-      <label>Email tài khoản<input id="admin-email" type="email" autocomplete="username" required /></label>
-      <label>Mật khẩu<input id="admin-password" type="password" autocomplete="current-password" required /></label>
-      <button class="primary-button" type="submit">Đăng nhập</button>
-    </form>
+      <form class="admin-form" id="admin-login-form">
+        <label>Email tài khoản<input id="admin-email" type="email" autocomplete="email" placeholder="ten@gmail.com" required /></label>
+        <label>Mật khẩu<input id="admin-password" type="password" autocomplete="current-password" minlength="6" placeholder="Ít nhất 6 ký tự" required /></label>
+        <div class="auth-signup-fields" id="auth-signup-fields" hidden>
+          <label>Nhập lại mật khẩu<input id="admin-password-confirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" /></label>
+          <label>Tên hiển thị (tùy chọn)<input id="auth-signup-name" type="text" maxlength="60" autocomplete="nickname" placeholder="Ví dụ: Phương Anh" /></label>
+        </div>
+        <button class="primary-button" id="auth-submit-button" type="submit">Đăng nhập</button>
+      </form>
+    </div>
     <form class="admin-form" id="admin-upload-form" hidden>
       <a class="admin-folder-link" id="admin-folder-link" href="https://supabase.com/dashboard/project/bwngunlfuocytgmqnvxa/editor/17619?schema=public" target="_blank" rel="noopener noreferrer">
         <span class="admin-folder-icon" aria-hidden="true">📂</span>

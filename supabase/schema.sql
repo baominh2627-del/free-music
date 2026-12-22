@@ -54,13 +54,10 @@ create or replace function public.can_upload_pink_tune()
 returns boolean
 language sql
 stable
-security definer
+security invoker
 set search_path = ''
 as $$
-  select public.is_pink_tune_admin() or exists (
-    select 1 from public.pink_tune_uploaders
-    where user_id = (select auth.uid())
-  );
+  select (select auth.uid()) is not null;
 $$;
 
 revoke all on function public.can_upload_pink_tune() from public, anon;
@@ -76,10 +73,11 @@ create policy "Anyone can read published Pink Tune tracks"
 
 drop policy if exists "Pink Tune admins can add tracks" on public.pink_tune_tracks;
 drop policy if exists "Pink Tune approved uploaders can add tracks" on public.pink_tune_tracks;
-create policy "Pink Tune approved uploaders can add tracks"
+drop policy if exists "Pink Tune signed-in users can add tracks" on public.pink_tune_tracks;
+create policy "Pink Tune signed-in users can add tracks"
   on public.pink_tune_tracks for insert to authenticated
   with check (
-    public.can_upload_pink_tune()
+    (select auth.uid()) is not null
     and uploader_id = (select auth.uid())
   );
 
@@ -96,11 +94,16 @@ create policy "Pink Tune admins can delete tracks"
 
 drop policy if exists "Pink Tune admins can upload audio" on storage.objects;
 drop policy if exists "Pink Tune approved uploaders can upload audio" on storage.objects;
-create policy "Pink Tune approved uploaders can upload audio"
+drop policy if exists "Pink Tune signed-in users can upload media" on storage.objects;
+create policy "Pink Tune signed-in users can upload media"
   on storage.objects for insert to authenticated
   with check (
     bucket_id = 'pink-tune-music'
-    and public.can_upload_pink_tune()
+    and (select auth.uid()) is not null
+    and (
+      (storage.foldername(name))[1] is distinct from 'profiles'
+      or (storage.foldername(name))[2] = (select auth.uid())::text
+    )
   );
 
 drop policy if exists "Pink Tune admins can delete audio" on storage.objects;
