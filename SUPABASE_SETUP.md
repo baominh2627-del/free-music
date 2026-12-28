@@ -73,3 +73,4 @@ Mục **Danh sách phát → Dành cho bạn** xếp nhạc theo bài đã thíc
 - Nhạc đã chọn bằng **Thêm bài hát** hoặc **Thêm thư mục** vẫn chỉ nằm trên thiết bị hiện tại; dùng **Đăng nhạc** để đưa bài lên thư viện chung.
 - Tệp âm thanh cộng đồng được lưu trong public bucket, vì vậy URL của tệp có thể được truy cập công khai.
 - Mức lưu trữ, giới hạn tải lên và băng thông phụ thuộc project Supabase và gói hiện hành.
+- **Chấm Hook & đoạn nghe nhiều (Most Replayed)**: dữ liệu mặc định nằm sẵn trong `track-hooks.json` để hoạt động ngay cả khi nghe ngoại tuyến PWA. Khi có bài mới, chạy `node scripts/generate_track_hooks.mjs --only-missing` để tự động phân tích YouTube Most Replayed kết hợp tệp âm thanh thật trên Supabase. Nếu muốn đồng bộ cột `hook_data` lên database Supabase, chạy thêm `supabase/track-hooks-migration.sql` trong SQL Editor.

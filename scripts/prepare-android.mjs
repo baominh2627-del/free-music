@@ -7,6 +7,11 @@ const webDir = path.join(root, 'www');
 const webFiles = [
   'index.html',
   'styles.css',
+  'animations.css',
+  'profile.css',
+  'hooks.css',
+  'hooks.js',
+  'track-hooks.json',
   'app.js',
   'icon.svg',
   'manifest.webmanifest',
