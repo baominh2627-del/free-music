@@ -1,4 +1,4 @@
-/* Pink Tune — Seekbar Hook/Most-Replayed Dots & Anti-Misclick UI */
+/* Pink Tune — Passive Visual Hook/Most-Replayed Marker Dots on Seekbar */
 
 html,
 body {
@@ -21,7 +21,6 @@ body {
   width: 100%;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: pan-y;
 }
 
 /* Override styles.css .full-progress > div flex rule cleanly */
@@ -30,7 +29,7 @@ body {
   margin-top: 2px;
   font-size: inherit;
   color: inherit;
-  padding-top: 22px;
+  padding-top: 6px;
   padding-bottom: 6px;
 }
 
@@ -52,16 +51,7 @@ body {
   padding-bottom: 3px;
 }
 
-.seek-stage-full:not(.has-hooks) {
-  padding-top: 4px;
-}
-
-.seek-stage-mini:not(.has-hooks) {
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
-/* Consistent custom range rail + thumb so dots align sub-pixel accurately across all browsers */
+/* Consistent custom range rail + thumb so marker dots align cleanly across browsers */
 .seek-stage input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -119,8 +109,7 @@ body {
   box-shadow: 0 1px 5px rgba(86, 44, 65, 0.28);
 }
 
-.seek-stage input[type="range"]:active::-webkit-slider-thumb,
-.seek-stage.is-scrubbing input[type="range"]::-webkit-slider-thumb {
+.seek-stage input[type="range"]:active::-webkit-slider-thumb {
   transform: scale(1.18);
   box-shadow: 0 0 0 5px rgba(110, 67, 87, 0.18), 0 2px 8px rgba(86, 44, 65, 0.38);
 }
@@ -156,229 +145,73 @@ body {
   box-shadow: 0 2px 7px rgba(86, 44, 65, 0.34);
 }
 
-/* Interactive Hook / Most-Replayed Dots Layer */
+/* Pure visual marker dots — 100% click-through so users scrub/tap anywhere on the seekbar freely */
 .seek-dots {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  top: 0;
+  inset: 0;
   pointer-events: none;
   z-index: 3;
 }
 
-.seek-stage.is-scrubbing .seek-dots {
-  pointer-events: none;
-}
-
-.seek-stage.is-scrubbing .seek-dot {
-  pointer-events: none;
-}
-
 .seek-dot {
-  --dot-hit-w: 32px;
   --dot-size: 9px;
   position: absolute;
   left: calc(var(--thumb-r) + (100% - var(--thumb-size)) * var(--pct));
-  bottom: 2px;
-  transform: translateX(-50%);
-  width: var(--dot-hit-w);
-  height: 36px;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: transparent;
-  pointer-events: auto;
-  cursor: pointer;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 7px;
-  touch-action: pan-y;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.seek-dot:active:not(:disabled) {
-  transform: translateX(-50%);
-}
-
-.seek-stage-mini .seek-dot {
-  --dot-hit-w: 22px;
-  --dot-size: 6.5px;
-  height: 24px;
-  bottom: 0;
-  padding-bottom: 5.5px;
-}
-
-.seek-dot-core {
-  position: relative;
+  bottom: calc(6px + var(--thumb-size) / 2);
+  transform: translate(-50%, 50%);
   width: var(--dot-size);
   height: var(--dot-size);
   border-radius: 50%;
   border: 1.5px solid #fff9fb;
   box-shadow: 0 1px 5px rgba(74, 34, 54, 0.36);
-  transition: transform 180ms cubic-bezier(.2, .8, .25, 1), box-shadow 180ms ease;
+  pointer-events: none;
+  transition: transform 180ms cubic-bezier(.2, .8, .25, 1), opacity 160ms ease;
 }
 
-.seek-stage-mini .seek-dot-core {
+.seek-stage-mini .seek-dot {
+  --dot-size: 6.5px;
+  bottom: calc(3px + var(--thumb-size) / 2);
   border-width: 1.2px;
   box-shadow: 0 1px 3px rgba(74, 34, 54, 0.3);
 }
 
 /* Color differentiation: Hook chính (Gold-Amber) vs Nghe nhiều nhất (Hot Berry-Rose) vs Điệp khúc/Drop/Cao trào (Fresh Mint-Emerald) */
-.seek-dot[data-kind="hook"] .seek-dot-core {
+.seek-dot[data-kind="hook"] {
   --dot-size: 10.5px;
   background: radial-gradient(circle at 35% 30%, #ffe680 0%, #f59e0b 72%, #d97706 100%);
   box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.28), 0 2px 6px rgba(110, 56, 12, 0.35);
 }
 
-.seek-stage-mini .seek-dot[data-kind="hook"] .seek-dot-core {
+.seek-stage-mini .seek-dot[data-kind="hook"] {
   --dot-size: 7.5px;
   box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.26), 0 1px 4px rgba(110, 56, 12, 0.3);
 }
 
-.seek-dot[data-kind="hot"] .seek-dot-core {
+.seek-dot[data-kind="hot"] {
   --dot-size: 9.5px;
   background: radial-gradient(circle at 35% 30%, #ff7eb6 0%, #e11d74 75%, #be125c 100%);
   box-shadow: 0 0 0 2px rgba(225, 29, 116, 0.24), 0 1px 5px rgba(115, 20, 62, 0.34);
 }
 
-.seek-stage-mini .seek-dot[data-kind="hot"] .seek-dot-core {
+.seek-stage-mini .seek-dot[data-kind="hot"] {
   --dot-size: 7px;
 }
 
-.seek-dot[data-kind="drop"] .seek-dot-core,
-.seek-dot[data-kind="chorus"] .seek-dot-core,
-.seek-dot[data-kind="peak"] .seek-dot-core {
+.seek-dot[data-kind="drop"],
+.seek-dot[data-kind="chorus"],
+.seek-dot[data-kind="peak"] {
   background: radial-gradient(circle at 35% 30%, #6ee7b7 0%, #16a34a 80%, #15803d 100%);
   box-shadow: 0 0 0 1.8px rgba(22, 163, 74, 0.2), 0 1px 4px rgba(20, 72, 42, 0.32);
 }
 
-.seek-dot:hover .seek-dot-core,
-.seek-dot:focus-visible .seek-dot-core,
-.seek-dot.is-peeking .seek-dot-core {
-  transform: scale(1.38) translateY(-1px);
+.seek-dot.is-active {
+  transform: translate(-50%, 50%) scale(1.22);
 }
 
-.seek-dot.is-active .seek-dot-core {
-  transform: scale(1.24);
-}
-
-.seek-dot.is-active .seek-dot-core::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  opacity: 0.7;
-  animation: pt-dot-pulse 1.5s ease-out infinite;
-}
-
-.seek-dot[data-kind="hook"].is-active .seek-dot-core { color: #f59e0b; }
-.seek-dot[data-kind="hot"].is-active .seek-dot-core { color: #e11d74; }
-.seek-dot[data-kind="drop"].is-active .seek-dot-core,
-.seek-dot[data-kind="chorus"].is-active .seek-dot-core,
-.seek-dot[data-kind="peak"].is-active .seek-dot-core { color: #16a34a; }
-
-.seek-dot.is-jumped .seek-dot-core {
-  animation: pt-dot-pop 340ms cubic-bezier(.2, .9, .3, 1);
-}
-
-/* When the playback thumb sits right over a dot, tuck dot slightly below touch priority */
+/* Soften dot while playback thumb sits right over it so the thumb stays clear */
 .seek-dot.is-near-thumb {
-  opacity: 0.85;
-}
-
-@keyframes pt-dot-pulse {
-  0% { transform: scale(0.92); opacity: 0.75; }
-  100% { transform: scale(1.75); opacity: 0; }
-}
-
-@keyframes pt-dot-pop {
-  0% { transform: scale(0.85); }
-  50% { transform: scale(1.55) translateY(-2px); }
-  100% { transform: scale(1.24); }
-}
-
-/* Floating Callout Label (2.5s auto-hide on tap + hover preview + 1-tap Undo for misclicks) */
-.seek-callout {
-  position: absolute;
-  bottom: calc(var(--thumb-size) + 12px);
-  left: var(--callout-left, 50%);
-  transform: translateX(-50%) translateY(4px);
-  z-index: 12;
-  max-width: min(320px, calc(100vw - 24px));
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  border-radius: 999px;
-  background: rgba(72, 41, 56, 0.94);
-  color: #fff7fa;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  box-shadow: 0 8px 22px rgba(64, 31, 48, 0.28), 0 0 0 1px rgba(255, 240, 246, 0.16);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 170ms ease, transform 170ms cubic-bezier(.2, .8, .25, 1);
-}
-
-.seek-callout.is-visible {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-.seek-callout.has-undo {
-  pointer-events: auto;
-  padding-right: 6px;
-}
-
-.seek-callout[hidden] {
-  display: none;
-}
-
-.seek-stage-mini .seek-callout {
-  font-size: 11.5px;
-  padding: 6px 11px;
-  bottom: calc(100% + 52px);
-}
-
-.seek-callout-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.seek-callout-time {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.88;
-  font-weight: 700;
-}
-
-.seek-callout-undo {
-  flex: 0 0 auto;
-  border: 0;
-  border-radius: 999px;
-  padding: 3px 8px;
-  background: rgba(255, 244, 249, 0.2);
-  color: #ffe7f1;
-  font: 700 10.5px/1.2 var(--font);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 140ms ease, transform 120ms ease;
-}
-
-.seek-callout-undo:hover {
-  background: rgba(255, 244, 249, 0.34);
-}
-
-.seek-callout-undo:active {
-  transform: scale(0.94);
+  opacity: 0.32;
+  transform: translate(-50%, 50%) scale(0.84);
 }
 
 /* Full-screen Now Playing: 1-tap "⚡ Nghe Hook" button + clean micro legend */
@@ -575,7 +408,6 @@ body {
     display: block;
   }
   .seek-stage-mini .seek-dots,
-  .seek-stage-mini .seek-callout,
   .hook-mini-pill {
     display: none !important;
   }
@@ -597,22 +429,14 @@ body {
 
   /* Full-screen Now Playing: crisp touch targets & fluid sizing */
   .full-progress > .seek-stage-full {
-    margin-top: 4px;
-    padding-top: 24px;
+    margin-top: 2px;
+    padding-top: 8px;
     padding-bottom: 6px;
   }
   .seek-stage-full {
     --thumb-size: 18px;
     --thumb-r: 9px;
     --rail-h: 5px;
-  }
-  .seek-stage-full .seek-callout {
-    bottom: calc(var(--thumb-size) + 8px);
-  }
-  .seek-stage-full .seek-dot {
-    --dot-hit-w: 36px;
-    height: 40px;
-    padding-bottom: 8px;
   }
   .full-progress > .full-time-row {
     font-size: 13px;
@@ -629,14 +453,6 @@ body {
   .hook-legend {
     font-size: 11.5px;
     gap: 9px;
-  }
-  .seek-callout {
-    font-size: 12px;
-    padding: 7px 12px;
-  }
-  .seek-callout-undo {
-    padding: 4px 9px;
-    font-size: 11.5px;
   }
 }
 
@@ -655,10 +471,6 @@ body {
     font-size: 11.5px;
     gap: 5px;
   }
-  .seek-callout {
-    font-size: 11px;
-    padding: 5px 9px;
-  }
 }
 
 @media (max-height: 700px) and (max-width: 600px) {
@@ -672,12 +484,5 @@ body {
     width: 66px;
     height: 66px;
     font-size: 21px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .seek-dot.is-active .seek-dot-core::after,
-  .seek-dot.is-jumped .seek-dot-core {
-    animation: none;
   }
 }
