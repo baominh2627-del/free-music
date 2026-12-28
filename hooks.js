@@ -1,4 +1,4 @@
-/* Pink Tune — Seekbar Heatmap, Hook Dots & Anti-Misclick Engine */
+/* Pink Tune — Seekbar Hook Dots & Anti-Misclick Engine */
 (() => {
   const KIND_META = {
     hook: { icon: '⚡', fallbackLabel: 'Hook chính' },
@@ -27,36 +27,6 @@
       .replace(/[^a-z0-9\u4e00-\u9fff\uac00-\ud7af]+/g, ' ')
       .trim();
     return `${clean(title)}::${clean(artist)}`;
-  }
-
-  // Smooth SVG Catmull-Rom spline path for the pastel heatmap wave
-  function buildHeatmapPaths(values, width, height) {
-    if (!Array.isArray(values) || values.length < 2) return null;
-    const n = values.length;
-    const padTop = 2.5;
-    const usableH = Math.max(4, height - padTop - 1);
-    const pts = values.map((raw, i) => {
-      const norm = clamp(Number(raw) || 0, 0, 100) / 100;
-      return {
-        x: (i / (n - 1)) * width,
-        y: height - norm * usableH
-      };
-    });
-
-    let line = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
-    for (let i = 0; i < n - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[Math.min(n - 1, i + 2)];
-      const c1x = p1.x + (p2.x - p0.x) / 6;
-      const c1y = clamp(p1.y + (p2.y - p0.y) / 6, padTop * 0.5, height);
-      const c2x = p2.x - (p3.x - p1.x) / 6;
-      const c2y = clamp(p2.y - (p3.y - p1.y) / 6, padTop * 0.5, height);
-      line += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
-    }
-    const area = `${line} L ${width} ${height} L 0 ${height} Z`;
-    return { line, area };
   }
 
   const hooksState = {
@@ -110,55 +80,6 @@
       time: formatTime(marker.t),
       aria: `${title}${sub}, ${formatTime(marker.t)}`
     };
-  }
-
-  // Render SVG heatmap with a dynamic played-portion clip-path
-  function renderStageHeatmap(stage, entry) {
-    const svg = stage.heatmapEl;
-    if (!svg) return;
-    if (!entry || !Array.isArray(entry.h) || entry.h.length < 4) {
-      svg.innerHTML = '';
-      stage.clipRect = null;
-      return;
-    }
-    const isMini = stage.kind === 'mini';
-    const w = isMini ? 240 : 320;
-    const h = isMini ? 18 : 28;
-    const paths = buildHeatmapPaths(entry.h, w, h);
-    if (!paths) {
-      svg.innerHTML = '';
-      stage.clipRect = null;
-      return;
-    }
-    const suffix = stage.kind;
-    const clipId = `pt-hm-clip-${suffix}`;
-    const gradId = `pt-hm-grad-${suffix}`;
-    const playedGradId = `pt-hm-played-${suffix}`;
-
-    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    svg.innerHTML = `
-      <defs>
-        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${isMini ? '#c77096' : '#8d486a'}" stop-opacity="${isMini ? '0.28' : '0.26'}" />
-          <stop offset="100%" stop-color="${isMini ? '#c77096' : '#8d486a'}" stop-opacity="0.02" />
-        </linearGradient>
-        <linearGradient id="${playedGradId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${isMini ? '#c94c86' : '#a8336b'}" stop-opacity="${isMini ? '0.42' : '0.38'}" />
-          <stop offset="100%" stop-color="${isMini ? '#c94c86' : '#a8336b'}" stop-opacity="0.04" />
-        </linearGradient>
-        <clipPath id="${clipId}">
-          <rect class="seek-hm-clip-rect" x="0" y="0" width="0" height="${h}"></rect>
-        </clipPath>
-      </defs>
-      <path class="seek-heatmap-area" d="${paths.area}" fill="url(#${gradId})"></path>
-      <path class="seek-heatmap-stroke" d="${paths.line}"></path>
-      <g clip-path="url(#${clipId})">
-        <path class="seek-heatmap-played" d="${paths.area}" fill="url(#${playedGradId})"></path>
-        <path class="seek-heatmap-stroke-played" d="${paths.line}"></path>
-      </g>
-    `;
-    stage.clipRect = svg.querySelector('.seek-hm-clip-rect');
-    stage.svgWidth = w;
   }
 
   // Clamp floating callout horizontally inside the stage so it never clips off 320px screens
@@ -540,9 +461,6 @@
 
     for (const stage of hooksState.stages) {
       stage.root.style.setProperty('--progress', `${(pct * 100).toFixed(2)}%`);
-      if (stage.clipRect && stage.svgWidth) {
-        stage.clipRect.setAttribute('width', (pct * stage.svgWidth).toFixed(2));
-      }
       if (stage.dotsEl && entry && Array.isArray(entry.m)) {
         const trackW = stage.root.clientWidth || 300;
         const children = stage.dotsEl.children;
@@ -569,12 +487,9 @@
       hideCallout(stage);
       stage.root.classList.toggle('has-hooks', hasHooks);
       if (hasHooks) {
-        renderStageHeatmap(stage, entry);
         renderStageDots(stage, entry);
       } else {
-        if (stage.heatmapEl) stage.heatmapEl.innerHTML = '';
         if (stage.dotsEl) stage.dotsEl.innerHTML = '';
-        stage.clipRect = null;
       }
     }
 
@@ -597,10 +512,9 @@
     return hooksState.loadingPromise;
   }
 
-  function bindStage(kind, rootId, inputId, heatmapId, dotsId, calloutId) {
+  function bindStage(kind, rootId, inputId, dotsId, calloutId) {
     const root = document.getElementById(rootId);
     const inputEl = document.getElementById(inputId);
-    const heatmapEl = document.getElementById(heatmapId);
     const dotsEl = document.getElementById(dotsId);
     const calloutEl = document.getElementById(calloutId);
     if (!root || !inputEl) return null;
@@ -609,11 +523,8 @@
       kind,
       root,
       inputEl,
-      heatmapEl,
       dotsEl,
       calloutEl,
-      clipRect: null,
-      svgWidth: kind === 'mini' ? 240 : 320,
       isScrubbing: false,
       calloutTimer: null,
       calloutPinned: false,
@@ -663,8 +574,8 @@
     initialized = true;
     hooksState.audio = audio;
 
-    const fullStage = bindStage('full', 'full-seek-stage', 'full-seek', 'full-seek-heatmap', 'full-seek-dots', 'full-seek-callout');
-    const miniStage = bindStage('mini', 'mini-seek-stage', 'seek-bar', 'mini-seek-heatmap', 'mini-seek-dots', 'mini-seek-callout');
+    const fullStage = bindStage('full', 'full-seek-stage', 'full-seek', 'full-seek-dots', 'full-seek-callout');
+    const miniStage = bindStage('mini', 'mini-seek-stage', 'seek-bar', 'mini-seek-dots', 'mini-seek-callout');
     hooksState.stages = [fullStage, miniStage].filter(Boolean);
 
     // 1-tap "⚡ Nghe Hook" buttons

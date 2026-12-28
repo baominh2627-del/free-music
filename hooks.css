@@ -1,4 +1,4 @@
-/* Pink Tune — Seekbar Heatmap, Hook/Most-Replayed Dots & Anti-Misclick UI */
+/* Pink Tune — Seekbar Hook/Most-Replayed Dots & Anti-Misclick UI */
 
 html,
 body {
@@ -27,10 +27,10 @@ body {
 /* Override styles.css .full-progress > div flex rule cleanly */
 .full-progress > .seek-stage-full {
   display: block;
-  margin-top: 4px;
+  margin-top: 2px;
   font-size: inherit;
   color: inherit;
-  padding-top: 38px;
+  padding-top: 22px;
   padding-bottom: 6px;
 }
 
@@ -48,7 +48,7 @@ body {
   --thumb-size: 12px;
   --thumb-r: 6px;
   --rail-h: 4px;
-  padding-top: 13px;
+  padding-top: 3px;
   padding-bottom: 3px;
 }
 
@@ -59,66 +59,6 @@ body {
 .seek-stage-mini:not(.has-hooks) {
   padding-top: 0;
   padding-bottom: 0;
-}
-
-/* Subtle translucent pastel-pink heatmap wave above the seekbar */
-.seek-heatmap {
-  position: absolute;
-  left: var(--thumb-r);
-  right: var(--thumb-r);
-  width: calc(100% - var(--thumb-size));
-  bottom: calc(var(--rail-h) + 8px);
-  height: 24px;
-  overflow: visible;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 260ms ease;
-}
-
-.seek-stage.has-hooks .seek-heatmap {
-  opacity: 1;
-}
-
-.seek-stage-mini .seek-heatmap {
-  bottom: calc(var(--rail-h) + 4px);
-  height: 12px;
-}
-
-.seek-heatmap-area {
-  fill: url(#pt-hm-grad-full);
-}
-
-.seek-stage-mini .seek-heatmap-area {
-  fill: url(#pt-hm-grad-mini);
-}
-
-.seek-heatmap-played {
-  fill: url(#pt-hm-played-full);
-}
-
-.seek-stage-mini .seek-heatmap-played {
-  fill: url(#pt-hm-played-mini);
-}
-
-.seek-heatmap-stroke {
-  fill: none;
-  stroke: rgba(135, 64, 98, 0.36);
-  stroke-width: 1.35;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.seek-stage-mini .seek-heatmap-stroke {
-  stroke: rgba(168, 86, 122, 0.34);
-  stroke-width: 1.1;
-}
-
-.seek-heatmap-stroke-played {
-  fill: none;
-  stroke: rgba(173, 52, 108, 0.62);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* Consistent custom range rail + thumb so dots align sub-pixel accurately across all browsers */
@@ -405,7 +345,7 @@ body {
 .seek-stage-mini .seek-callout {
   font-size: 11.5px;
   padding: 6px 11px;
-  bottom: calc(100% + 44px);
+  bottom: calc(100% + 52px);
 }
 
 .seek-callout-text {
@@ -567,20 +507,19 @@ body {
   color: #7a4510;
 }
 
-/* Desktop mini player: give progress row enough vertical room for mini heatmap + dots */
+/* Desktop mini player: clean alignment for dots & timestamps */
 @media (min-width: 601px) {
   .player-bar {
-    height: 94px;
+    height: 90px;
   }
   .playback-controls {
-    height: 38px;
+    height: 40px;
   }
   .progress-row {
-    align-items: end;
+    align-items: center;
     gap: 9px;
   }
   .progress-row > span {
-    padding-bottom: 3px;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -635,7 +574,6 @@ body {
     height: 3px;
     display: block;
   }
-  .seek-stage-mini .seek-heatmap,
   .seek-stage-mini .seek-dots,
   .seek-stage-mini .seek-callout,
   .hook-mini-pill {
@@ -659,8 +597,8 @@ body {
 
   /* Full-screen Now Playing: crisp touch targets & fluid sizing */
   .full-progress > .seek-stage-full {
-    margin-top: 6px;
-    padding-top: 40px;
+    margin-top: 4px;
+    padding-top: 24px;
     padding-bottom: 6px;
   }
   .seek-stage-full {
@@ -669,7 +607,7 @@ body {
     --rail-h: 5px;
   }
   .seek-stage-full .seek-callout {
-    bottom: calc(var(--thumb-size) + 12px);
+    bottom: calc(var(--thumb-size) + 8px);
   }
   .seek-stage-full .seek-dot {
     --dot-hit-w: 36px;
